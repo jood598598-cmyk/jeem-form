@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>استمارة قياس أثر درس حرف الجيم</title>
+<meta name="claude:search" content="استمارة تفاعلية بأسئلة مغلقة لقياس استفادة الحاضرين من درس حرف الجيم (ج). يجيب الحاضر عن عبارات بمقياس من خمس درجات ثم يرى نسبة استفادته، وتظهر لصاحب الاستمارة صفحة نتائج مجمعة. تسمى أيضا استبانة أو نموذج تقييم درس.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1f2a37;--mute:#6b7280;--brand:#0f766e;--brand-ink:#fff;--line:#e5e1d8;--soft:#e6f4f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181c;--card:#1d2328;--ink:#eef1f4;--mute:#9aa4af;--brand:#2dd4bf;--brand-ink:#04211d;--line:#2d353c;--soft:#173a36}}
+:root[data-theme="dark"]{--bg:#14181c;--card:#1d2328;--ink:#eef1f4;--mute:#9aa4af;--brand:#2dd4bf;--brand-ink:#04211d;--line:#2d353c;--soft:#173a36}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.hero{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:22px;display:flex;gap:16px;align-items:center}
+.letter{font-size:64px;font-weight:700;line-height:1;background:rgba(255,255,255,.18);border-radius:16px;padding:8px 18px}
+.hero h1{margin:0;font-size:20px}.hero p{margin:4px 0 0;font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.tabs button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+.sec{margin:18px 4px 8px;font-weight:700;color:var(--brand)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 auto;min-width:92px;text-align:center;padding:9px 8px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:14px;background:transparent;color:var(--ink);font-family:inherit}
+.opt.sel{background:var(--soft);border-color:var(--brand);font-weight:700}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.msg{color:var(--mute);font-size:13px;text-align:center;margin:8px 0}
+.big{font-size:48px;font-weight:700;color:var(--brand);text-align:center;line-height:1.1}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar span.l{flex:0 0 38%}
+.bar div{flex:1;height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--brand)}
+.bar b{flex:0 0 44px;text-align:left}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div class="letter">ج</div><div><h1>استمارة قياس أثر درس حرف الجيم</h1><p>تقيس مدى استفادة الحاضرين من الدرس · تستغرق دقيقتين</p></div></div>
+  <div class="tabs hide" id="tabs"><button class="on" data-t="form">الاستمارة</button><button data-t="res">النتائج</button></div>
+
+  <div id="form">
+    <div class="prog"><i id="pg"></i></div>
+    <div id="qs"></div>
+    <button class="btn" id="send">إرسال الاستمارة</button>
+    <div class="msg" id="err"></div>
+  </div>
+
+  <div id="done" class="hide">
+    <div class="card"><h3 style="text-align:center">شكرًا لمشاركتك 🌿</h3><div class="big" id="score"></div><p class="msg" id="scoreTxt"></p></div>
+  </div>
+
+  <div id="res" class="hide"><div class="card"><div class="msg">جارٍ تحميل النتائج…</div></div></div>
+</div>
+
+<script>
+const SC=[["أوافق بشدة",5],["أوافق",4],["محايد",3],["لا أوافق",2],["لا أوافق بشدة",1]];
+const Q=[
+{s:"بيانات الحاضر"},
+{id:"role",t:"صفتك في الحضور",o:["معلم/ـة","مشرف/ـة تربوي/ـة","ولي أمر","طالب/ـة معلم/ـة","زائر/ة آخر"]},
+{s:"محور المعرفة"},
+{id:"a1",t:"كانت أهداف الدرس واضحة لي.",l:1},
+{s:"محور الأساليب والوسائل"},
+{id:"b1",t:"تعلمتُ استراتيجية تدريس جديدة يمكنني توظيفها.",l:1},
+{id:"b2",t:"كانت الأنشطة متنوعة وملائمة لتعليم الحرف.",l:1},
+{id:"b3",t:"كانت الوسائل التعليمية مناسبة وجاذبة.",l:1},
+{id:"b4",t:"ساعدني تنظيم الدرس وتسلسله على الفهم.",l:1},
+{s:"محور التطبيق"},
+{id:"c1",t:"أستطيع تطبيق ما استفدته في موقفي التعليمي أو التربوي.",l:1},
+{s:"التقييم العام"},
+{id:"d1",t:"مستوى استفادتي العامة من الدرس",o:["عالية جدًا","عالية","متوسطة","ضعيفة"]},
+{id:"d2",t:"أكثر جزء استفدتُ منه",o:["أشكال الحرف","نطق الحرف","الأنشطة","الوسائل التعليمية","طريقة العرض"]},
+{id:"d3",t:"هل توصي بتكرار الدرس بالأسلوب نفسه؟",o:["نعم","ربما","لا"]}
+];
+const LIK=Q.filter(q=>q.l);
+const ans={};
+const $=id=>document.getElementById(id);
+const qs=$("qs");
+let n=0;
+Q.forEach(q=>{
+  if(q.s){const d=document.createElement("div");d.className="sec";d.textContent=q.s;qs.appendChild(d);return}
+  n++;
+  const c=document.createElement("div");c.className="card";
+  const h=document.createElement("h3");h.textContent=n+". "+q.t;c.appendChild(h);
+  const w=document.createElement("div");w.className="opts";
+  (q.l?SC:q.o.map(x=>[x,x])).forEach(([lab,val])=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=lab;
+    b.onclick=()=>{ans[q.id]=val;[...w.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel");prog()};
+    w.appendChild(b)});
+  c.appendChild(w);qs.appendChild(c);
+});
+const total=Q.filter(q=>q.id).length;
+function prog(){$("pg").style.width=(Object.keys(ans).length/total*100)+"%"}
+
+let db=null,uid=null;
+async function init(){
+  try{
+    const u=await claude.use("user");
+    db=await claude.use("db");
+    if(u)uid=await u.id();
+    if(u&&db&&await u.canEdit()){$("tabs").classList.remove("hide");watch()}
+  }catch(e){}
+}
+init();
+
+$("send").onclick=async()=>{
+  if(Object.keys(ans).length<total){$("err").textContent="يرجى الإجابة عن جميع الأسئلة قبل الإرسال.";return}
+  $("err").textContent="";$("send").disabled=true;
+  const sum=LIK.reduce((a,q)=>a+ans[q.id],0),pct=Math.round(sum/(LIK.length*5)*100);
+  let saved=false;
+  try{
+    if(!db)db=await claude.use("db");
+    if(!uid){const u=await claude.use("user");if(u)uid=await u.id()}
+    if(db&&uid){await db.doc("responses/"+(uid||("r"+Date.now().toString(36)))).set({...ans,pct,ts:Date.now()});saved=true}
+  }catch(e){}
+  $("form").classList.add("hide");$("done").classList.remove("hide");
+  $("score").textContent=pct+"%";
+  $("scoreTxt").textContent="نسبة استفادتك من الدرس. "+(saved?"تم حفظ إجابتك.":"تعذّر حفظ إجابتك على الرابط، يمكنك التواصل مع منظّم الدرس.");
+  window.scrollTo(0,0);
+};
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  const r=b.dataset.t==="res";
+  $("res").classList.toggle("hide",!r);
+  $("form").classList.toggle("hide",r);$("done").classList.add("hide");
+});
+
+function watch(){
+  db.collection("responses").onSnapshot(s=>{
+    const rows=s.docs.map(d=>d.data());
+    const r=$("res");r.textContent="";
+    const c=document.createElement("div");c.className="card";
+    const cnt=document.createElement("div");cnt.className="big";cnt.textContent=rows.length;
+    const cl=document.createElement("p");cl.className="msg";cl.textContent="عدد المستجيبين";
+    c.append(cnt,cl);
+    if(rows.length){
+      const avg=Math.round(rows.reduce((a,x)=>a+(x.pct||0),0)/rows.length);
+      const a=document.createElement("div");a.className="big";a.textContent=avg+"%";
+      const al=document.createElement("p");al.className="msg";al.textContent="متوسط نسبة الاستفادة";
+      c.append(a,al)}
+    r.appendChild(c);
+    if(!rows.length)return;
+    const k=document.createElement("div");k.className="card";
+    const kh=document.createElement("h3");kh.textContent="متوسط كل عبارة (من 5)";k.appendChild(kh);
+    LIK.forEach(q=>{
+      const m=rows.reduce((a,x)=>a+(x[q.id]||0),0)/rows.length;
+      const b=document.createElement("div");b.className="bar";
+      const l=document.createElement("span");l.className="l";l.textContent=q.t.slice(0,40)+(q.t.length>40?"…":"");
+      const t=document.createElement("div"),i=document.createElement("i");i.style.width=(m/5*100)+"%";t.appendChild(i);
+      const v=document.createElement("b");v.textContent=m.toFixed(1);
+      b.append(l,t,v);k.appendChild(b)});
+    r.appendChild(k);
+    ["role","d1","d2","d3"].forEach(id=>{
+      const q=Q.find(x=>x.id===id);const cd=document.createElement("div");cd.className="card";
+      const h=document.createElement("h3");h.textContent=q.t;cd.appendChild(h);
+      q.o.forEach(o=>{
+        const cn=rows.filter(x=>x[id]===o).length;
+        const b=document.createElement("div");b.className="bar";
+        const l=document.createElement("span");l.className="l";l.textContent=o;
+        const t=document.createElement("div"),i=document.createElement("i");i.style.width=(cn/rows.length*100)+"%";t.appendChild(i);
+        const v=document.createElement("b");v.textContent=cn;
+        b.append(l,t,v);cd.appendChild(b)});
+      r.appendChild(cd)});
+  });
+}
+</script>
+</body>
+</html>
